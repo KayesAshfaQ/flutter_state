@@ -23,7 +23,6 @@ class HomeProvider extends ChangeNotifier {
   String _selectedCategory = 'For You';
   List<Product> _filteredProducts;
   final Set<String> _favoriteIds = {};
-  // final Map<String, int> _cartItems = {};
   int _bottomNavIndex = 0;
 
   int get currentBannerIndex => _currentBannerIndex;

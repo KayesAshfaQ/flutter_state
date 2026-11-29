@@ -1,9 +1,12 @@
 import 'package:ecom_home_provider/screens/widgets/banner_caraousel.dart';
+import 'package:ecom_home_provider/screens/widgets/trust_strip.dart';
+import 'package:ecom_home_provider/screens/widgets/vouchers_and_flash_deals.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/dummy_data.dart';
 import '../models/home_models.dart';
 import '../theme/app_theme.dart';
+import 'widgets/quick_catories_row.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -121,10 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 1),
-        ),
+        SnackBar(content: Text(message), duration: const Duration(seconds: 1)),
       );
   }
 
@@ -135,37 +135,35 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: switch (_bottomNavIndex) {
         0 => CustomScrollView(
-            key: const PageStorageKey<String>('home_feed_scroll'),
-            slivers: [
-              _buildSliverAppBar(context),
-              SliverToBoxAdapter(child: _buildTrustStrip()),
-              SliverToBoxAdapter(child: _buildQuickCategoriesRow()),
-              SliverToBoxAdapter(child: _buildVoucherAndFlashDealsSection()),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SetStateCategoryTabsDelegate(
-                  categories: _homeData.categories,
-                  selectedCategory: _selectedCategory,
-                  onSelect: _selectCategory,
-                ),
+          key: const PageStorageKey<String>('home_feed_scroll'),
+          slivers: [
+            _buildSliverAppBar(context),
+            SliverToBoxAdapter(child: TrustStrip()),
+            SliverToBoxAdapter(child: QuickCatoriesRow()),
+            SliverToBoxAdapter(child: VouchersAndFlashDeals()),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SetStateCategoryTabsDelegate(
+                categories: _homeData.categories,
+                selectedCategory: _selectedCategory,
+                onSelect: _selectCategory,
               ),
-              _buildProductGrid(),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 24),
-              ),
-            ],
-          ),
+            ),
+            _buildProductGrid(),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          ],
+        ),
         1 => _buildPlaceholderTab(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: 'Messages',
-            subtitle: '3 unread seller updates',
-          ),
+          icon: Icons.chat_bubble_outline_rounded,
+          title: 'Messages',
+          subtitle: '3 unread seller updates',
+        ),
         2 => _buildCartTab(),
         _ => _buildPlaceholderTab(
-            icon: Icons.person_outline_rounded,
-            title: 'Account',
-            subtitle: 'Orders, wishlist & voucher wallet',
-          ),
+          icon: Icons.person_outline_rounded,
+          title: 'Account',
+          subtitle: 'Orders, wishlist & voucher wallet',
+        ),
       },
       bottomNavigationBar: _buildBottomNavBar(),
     );
@@ -247,553 +245,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildBannerCarousel(BuildContext context) {
-    debugPrint('   🔴 Rebuilt Banner Carousel (index: $_currentBannerIndex)');
-    final banners = _homeData.banners;
-    final topPadding = MediaQuery.paddingOf(context).top + 64;
-
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.primaryOrange, Color(0xFFFF7A33)],
-        ),
-      ),
-      padding: EdgeInsets.fromLTRB(12, topPadding, 12, 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PageView.builder(
-              key: const Key('banner_page_view'),
-              controller: _bannerController,
-              itemCount: banners.length,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentBannerIndex = index;
-                });
-              },
-              itemBuilder: (context, index) {
-                final banner = banners[index];
-                final baseColor = colorFromHex(banner.colorHex);
-                return Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        baseColor,
-                        baseColor.withValues(alpha: 0.78),
-                      ],
-                    ),
-                  ),
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              banner.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                height: 1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              banner.subtitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.9),
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(
-                          iconFromName(banner.iconName),
-                          color: Colors.white,
-                          size: 34,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            Positioned(
-              right: 10,
-              bottom: 10,
-              child: Container(
-                key: const Key('banner_indicator'),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '${_currentBannerIndex + 1}/${banners.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTrustStrip() {
-    debugPrint('   🔴 Rebuilt Trust Strip (static widget!)');
-    const items = [
-      (Icons.verified_user_outlined, 'Safe Payment'),
-      (Icons.bolt_rounded, 'Fast Delivery'),
-      (Icons.assignment_return_outlined, 'Free Return'),
-    ];
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.borderSubtle, width: 0.8),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              Container(width: 1, height: 14, color: AppColors.borderSubtle),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(items[i].$1, size: 14, color: AppColors.freeDeliveryTeal),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      items[i].$2,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickCategoriesRow() {
-    return Container(
-      height: 92,
-      margin: const EdgeInsets.only(top: 8),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemCount: _homeData.quickCategories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          final cat = _homeData.quickCategories[index];
-          final color = colorFromHex(cat.colorHex);
-          return SizedBox(
-            width: 64,
-            child: InkWell(
-              onTap: () => _showFeedback('${cat.label} tapped'),
-              borderRadius: BorderRadius.circular(12),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(iconFromName(cat.iconName), color: color, size: 22),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    cat.label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      height: 1.15,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildVoucherAndFlashDealsSection() {
-    debugPrint('   🔴 Rebuilt Voucher Section');
-    final flashDeals = _homeData.products.where((p) => p.isFlashDeal).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFFFF1E6), Color(0xFFFFE4F0)],
-            ),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.primaryOrange.withValues(alpha: 0.25),
-            ),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.confirmation_number_rounded,
-                          color: AppColors.primaryOrange,
-                          size: 18,
-                        ),
-                        SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Voucher Center',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    key: const Key('collect_all_vouchers'),
-                    onPressed: _allVouchersCollected ? null : _collectAllVouchers,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _allVouchersCollected
-                          ? AppColors.freeDeliveryTeal
-                          : AppColors.accentPink,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppColors.freeDeliveryTeal,
-                      disabledForegroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: Text(
-                      _allVouchersCollected ? 'Collected ✓' : 'Collect All',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  for (var i = 0; i < _homeData.vouchers.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildVoucherCard(_homeData.vouchers[i]),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
-        Container(
-          margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderSubtle, width: 0.8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.flash_on_rounded,
-                          color: AppColors.primaryOrange,
-                          size: 18,
-                        ),
-                        SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            'Daily Shera Deals',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.textPrimary,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      'Ends in 02:14:55',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 138,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: flashDeals.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) {
-                    final product = flashDeals[index];
-                    final accent = colorFromHex(product.accentColorHex);
-                    return Container(
-                      width: 112,
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceBg,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Stack(
-                              children: [
-                                Container(
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        accent.withValues(alpha: 0.18),
-                                        accent.withValues(alpha: 0.06),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    iconFromName(product.iconName),
-                                    color: accent,
-                                    size: 30,
-                                  ),
-                                ),
-                                Positioned(
-                                  left: 4,
-                                  top: 4,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                      vertical: 1,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryOrange,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      product.discount,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            product.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '৳${product.price}',
-                                style: const TextStyle(
-                                  color: AppColors.primaryOrange,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              InkWell(
-                                key: Key('flash_add_${product.id}'),
-                                onTap: () => _addToCart(product),
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.all(3),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primaryOrange,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.add_rounded,
-                                    color: Colors.white,
-                                    size: 14,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildVoucherCard(VoucherItem voucher) {
-    final collected = _collectedVoucherIds.contains(voucher.id);
-    return InkWell(
-      key: Key('voucher_${voucher.id}'),
-      onTap: () => _toggleVoucher(voucher.id),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: collected
-                ? AppColors.freeDeliveryTeal
-                : AppColors.primaryOrange.withValues(alpha: 0.4),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    voucher.title,
-                    style: const TextStyle(
-                      color: AppColors.primaryOrange,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    voucher.subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              collected
-                  ? Icons.check_circle_rounded
-                  : Icons.add_circle_outline_rounded,
-              color: collected
-                  ? AppColors.freeDeliveryTeal
-                  : AppColors.accentPink,
-              size: 18,
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -1111,10 +562,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 if (entries.isNotEmpty)
-                  TextButton(
-                    onPressed: _clearCart,
-                    child: const Text('Clear'),
-                  ),
+                  TextButton(onPressed: _clearCart, child: const Text('Clear')),
               ],
             ),
           ),
@@ -1148,8 +596,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final entry = entries[index];
-                      final product = _homeData.products
-                          .firstWhere((p) => p.id == entry.key);
+                      final product = _homeData.products.firstWhere(
+                        (p) => p.id == entry.key,
+                      );
                       final accent = colorFromHex(product.accentColorHex);
                       return Container(
                         padding: const EdgeInsets.all(12),
@@ -1375,5 +824,6 @@ class _SetStateCategoryTabsDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  bool shouldRebuild(covariant _SetStateCategoryTabsDelegate oldDelegate) => true;
+  bool shouldRebuild(covariant _SetStateCategoryTabsDelegate oldDelegate) =>
+      true;
 }

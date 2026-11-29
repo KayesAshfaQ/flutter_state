@@ -1,3 +1,4 @@
+import 'package:ecom_home_provider/providers/voucher_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -15,12 +16,14 @@ class EcomDemoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final homeData = loadDummyHomeData();
 
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => HomeProvider(homeData)),
+        ChangeNotifierProvider(
+          create: (context) => VoucherProvider(homeData.vouchers),
+        ),
       ],
       child: MaterialApp(
         title: 'E-Commerce Provider Demo',
