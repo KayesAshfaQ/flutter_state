@@ -97,74 +97,11 @@ class VouchersAndFlashDeals extends StatelessWidget {
                       for (var i = 0; i < provider.vouchers.length; i++) ...[
                         if (i > 0) const SizedBox(width: 8),
                         Expanded(
-                          child: InkWell(
-                            key: Key('voucher_${provider.vouchers[i].id}'),
-                            onTap: () =>
+                          child: _buildVoucherCard(
+                            voucher: provider.vouchers[i],
+                            onTapVoucher: () =>
                                 provider.toggleVoucher(provider.vouchers[i].id),
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color:
-                                      provider.isVoucherCollected(
-                                        provider.vouchers[i],
-                                      )
-                                      ? AppColors.freeDeliveryTeal
-                                      : AppColors.primaryOrange.withValues(
-                                          alpha: 0.4,
-                                        ),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          provider.vouchers[i].title,
-                                          style: const TextStyle(
-                                            color: AppColors.primaryOrange,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                        Text(
-                                          provider.vouchers[i].subtitle,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: AppColors.textSecondary,
-                                            fontSize: 10.5,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Icon(
-                                    provider.isVoucherCollected(
-                                          provider.vouchers[i],
-                                        )
-                                        ? Icons.check_circle_rounded
-                                        : Icons.add_circle_outline_rounded,
-                                    color:
-                                        provider.isVoucherCollected(
-                                          provider.vouchers[i],
-                                        )
-                                        ? AppColors.freeDeliveryTeal
-                                        : AppColors.accentPink,
-                                    size: 18,
-                                  ),
-                                ],
-                              ),
-                            ),
+                            isCollected: provider.vouchers[i].collected,
                           ),
                         ),
                       ],

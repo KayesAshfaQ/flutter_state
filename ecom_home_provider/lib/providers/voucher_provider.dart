@@ -21,13 +21,15 @@ class VoucherProvider extends ChangeNotifier {
   }
 
   void collectAllVouchers() {
-    for (final voucher in _vouchers) {
-      _vouchers.add(voucher);
+    for (var i = 0; i < _vouchers.length; i++) {
+      if (!_vouchers[i].collected) {
+        _vouchers[i] = _vouchers[i].copyWith(collected: true);
+      }
     }
     notifyListeners();
   }
 
-  bool isVoucherCollected(VoucherItem voucher) {
-    return vouchers.contains(voucher);
+  bool isVoucherCollected(String id) {
+    return _vouchers.any((v) => v.id == id && v.collected);
   }
 }
