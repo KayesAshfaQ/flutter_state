@@ -1,3 +1,4 @@
+import 'package:ecom_home_provider/screens/widgets/banner_caraousel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/dummy_data.dart';
@@ -180,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
       title: _buildSearchBar(),
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.pin,
-        background: _buildBannerCarousel(context),
+        background: BannerCaraousel(),
       ),
     );
   }
