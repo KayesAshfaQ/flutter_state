@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/home_models.dart';
+import '../../providers/cart_provider.dart';
 import '../../theme/app_theme.dart';
 
 class VouchersAndFlashDeals extends StatelessWidget {
@@ -259,7 +260,11 @@ class VouchersAndFlashDeals extends StatelessWidget {
                                   ),
                                   InkWell(
                                     key: Key('flash_add_${product.id}'),
-                                    onTap: () {},
+                                    onTap: () {
+                                      context.read<CartProvider>().addToCart(
+                                        product,
+                                      );
+                                    },
                                     borderRadius: BorderRadius.circular(12),
                                     child: Container(
                                       padding: const EdgeInsets.all(3),
@@ -293,10 +298,7 @@ class VouchersAndFlashDeals extends StatelessWidget {
 }
 
 class _VoucherCard extends StatelessWidget {
-  const _VoucherCard({
-    required this.voucher,
-    required this.onTapVoucher,
-  });
+  const _VoucherCard({required this.voucher, required this.onTapVoucher});
 
   final VoucherItem voucher;
   final void Function() onTapVoucher;

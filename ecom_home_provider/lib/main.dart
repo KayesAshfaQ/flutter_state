@@ -1,3 +1,4 @@
+import 'package:ecom_home_provider/providers/cart_provider.dart';
 import 'package:ecom_home_provider/providers/voucher_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -24,6 +25,7 @@ class EcomDemoApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => VoucherProvider(homeData.vouchers),
         ),
+        ChangeNotifierProvider(create: (context) => CartProvider()),
       ],
       child: MaterialApp(
         title: 'E-Commerce Provider Demo',

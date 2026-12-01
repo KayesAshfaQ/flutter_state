@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/home_models.dart';
+import '../../providers/cart_provider.dart';
 import '../../providers/home_provider.dart';
 import '../../theme/app_theme.dart';
 
@@ -185,7 +186,7 @@ class ProductCard extends StatelessWidget {
                       InkWell(
                         key: Key('add_to_cart_${product.id}'),
                         onTap: () {
-                          /* _addToCart(product) */
+                          context.read<CartProvider>().addToCart(product);
                         },
                         borderRadius: BorderRadius.circular(16),
                         child: Container(
