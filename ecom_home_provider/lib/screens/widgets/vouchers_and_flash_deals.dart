@@ -7,7 +7,7 @@ import '../../models/home_models.dart';
 import '../../theme/app_theme.dart';
 
 class VouchersAndFlashDeals extends StatelessWidget {
-  const new({super.key});
+  const VouchersAndFlashDeals({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -97,11 +97,10 @@ class VouchersAndFlashDeals extends StatelessWidget {
                       for (var i = 0; i < provider.vouchers.length; i++) ...[
                         if (i > 0) const SizedBox(width: 8),
                         Expanded(
-                          child: _buildVoucherCard(
+                          child: _VoucherCard(
                             voucher: provider.vouchers[i],
                             onTapVoucher: () =>
                                 provider.toggleVoucher(provider.vouchers[i].id),
-                            isCollected: provider.vouchers[i].collected,
                           ),
                         ),
                       ],
@@ -291,12 +290,19 @@ class VouchersAndFlashDeals extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget _buildVoucherCard({
-    required VoucherItem voucher,
-    required void Function() onTapVoucher,
-    required bool isCollected,
-  }) {
+class _VoucherCard extends StatelessWidget {
+  const _VoucherCard({
+    required this.voucher,
+    required this.onTapVoucher,
+  });
+
+  final VoucherItem voucher;
+  final void Function() onTapVoucher;
+
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
       key: Key('voucher_${voucher.id}'),
       onTap: onTapVoucher,
@@ -307,7 +313,7 @@ class VouchersAndFlashDeals extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isCollected
+            color: voucher.collected
                 ? AppColors.freeDeliveryTeal
                 : AppColors.primaryOrange.withValues(alpha: 0.4),
           ),
@@ -339,10 +345,10 @@ class VouchersAndFlashDeals extends StatelessWidget {
               ),
             ),
             Icon(
-              isCollected
+              voucher.collected
                   ? Icons.check_circle_rounded
                   : Icons.add_circle_outline_rounded,
-              color: isCollected
+              color: voucher.collected
                   ? AppColors.freeDeliveryTeal
                   : AppColors.accentPink,
               size: 18,

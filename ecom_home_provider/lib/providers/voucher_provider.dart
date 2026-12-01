@@ -28,8 +28,4 @@ class VoucherProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
-
-  bool isVoucherCollected(String id) {
-    return _vouchers.any((v) => v.id == id && v.collected);
-  }
 }

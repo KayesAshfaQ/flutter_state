@@ -48,7 +48,7 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _toggleFavorite(String productId) {
+  void toggleFavorite(String productId) {
     if (_favoriteIds.contains(productId)) {
       _favoriteIds.remove(productId);
     } else {
